@@ -1,10 +1,35 @@
-# Laporan PKL by Lukyy
+# 📘 Laporan PKL by Lukyy — **FLAT DESIGN EDITION**
 
-Aplikasi jurnal PKL untuk mencatat kegiatan harian, memantau hari kerja, dan menyiapkan laporan.
+Versi ini adalah **aplikasi yang sama** dengan sebelumnya, tetapi seluruh tampilannya
+diubah total dari gaya *Neobrutalism* (border tebal + shadow keras) menjadi
+**flat design** yang bersih, terang, dan modern — mengikuti referensi desain
+(biru terang + lavender, sudut membulat, garis tipis, tanpa shadow keras).
 
-## Tema jurnal
+---
 
-Tema jurnal menempatkan progres dan formulir pencatatan di depan. Permukaan seperti kertas, warna biru yang tenang, serta navigasi sederhana membantu menjaga fokus pada kegiatan PKL. Tampilan beradaptasi untuk desktop dan ponsel, dan aset tema disimpan lokal untuk penggunaan offline.
+## 🎨 Yang berubah (tampilan)
+
+| Sebelum (Neobrutalism) | Sesudah (Flat Design) |
+|---|---|
+| Border hitam 4–5 px | Border tipis 1 px `#EBE9F0` |
+| Shadow keras `8px 8px 0 #000` | Shadow lembut / tanpa shadow |
+| Sudut tajam 12–20 px | Sudut membulat 14–30 px & pill |
+| Warna kuning/pink neon | **Biru `#1D2BF0`**, lavender, biru langit, mint |
+| Font Space Grotesk + JetBrains Mono | **Inter** (self-hosted, tanpa CDN) |
+| Background titik-titik hitam | Background flat `#F5F4F2` |
+| Sticker miring, teks uppercase semua | Tipografi tenang, *sentence case* |
+
+**Elemen baru mengikuti referensi:**
+- **Hero panel gradasi lavender → ungu** dengan bulatan dekoratif flat.
+- **Kartu ringkasan progres** di dalam hero: pill `25% / 50% / 75% / Max`,
+  ring progres SVG biru, angka besar, tombol pink lembut **“Lihat Laporan →”**.
+  *(Di layar kecil kartu ini otomatis berubah menjadi ringkasan ringkas.)*
+- **Segmented tab** gaya pill dengan item aktif navy gelap.
+- Tombol pill, input bulat, kartu-kartu pastel (biru langit, lavender, mint).
+- Toast **navy pill**, modal dengan header/footer tipis, dan bottom-nav mengapung.
+- **Ikon emoji** tetap tampil (font Noto Color Emoji subset lokal), plus **logo lotus flat** di header.
+
+---
 
 ## ✅ Yang TIDAK berubah (fungsi)
 
@@ -25,13 +50,12 @@ Semua fitur tetap utuh — hanya kelas CSS/struktur tampilannya yang diganti:
 
 ```
 pkl-flat/
-├── index.html              # UI jurnal (semua id/handler lama dipertahankan)
-├── manifest.json           # metadata PWA
-├── sw.js                   # service worker (cache aset tema + font lokal)
+├── index.html              # UI flat design (semua id/handler lama dipertahankan)
+├── manifest.json           # tema flat: theme_color #1D2BF0
+├── sw.js                   # service worker (cache versi flat + font lokal)
 ├── favicon.png, icon-192.png, icon-512.png, icon-maskable-512.png
 ├── css/
-│   ├── style.css           # gaya dasar komponen
-│   ├── theme.css           # tema jurnal
+│   ├── style.css           # ← seluruh tema FLAT DESIGN (menggantikan style.css lama)
 │   └── fonts/              # Inter (latin & latin-ext) + Noto Color Emoji subset
 └── js/
     ├── config.js           # palet Tailwind diarahkan ke warna flat
@@ -66,6 +90,10 @@ pkl-flat/
 - Jika penyimpanan browser gagal dibaca, ekspor tetap mencoba membuat file dari data aktif di layar dan memberi peringatan agar hasilnya tidak disangka salinan lengkap.
 - Browser yang mendukung pemilih file memakai dialog simpan; pada iPhone/iPad tersedia lembar berbagi sebagai opsi menyimpan ke Files.
 - Saat backup/pemulihan berjalan, aplikasi menampilkan indikator loading penuh dan hasil akhir yang tetap terlihat (berhasil, peringatan, atau gagal beserta pesannya).
+
+## 📄 Ekspor PDF
+
+Dialog ekspor menyediakan pilihan kover dan checkbox **Sertakan Foto Bukti Kegiatan**. Jika checkbox dimatikan, PDF tetap mencetak kolom nomor, hari, tanggal, dan uraian, tetapi melewati proses pemuatan foto dan menghilangkan kolom gambar. Nama file diberi akhiran `_Tanpa_Foto`.
 
 ## ☁️ Perbaikan Sinkronisasi Cloud
 

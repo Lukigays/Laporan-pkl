@@ -1,11 +1,11 @@
 {
-  "name": "Laporan PKL by Lukyy",
+  "name": "Laporan PKL by Lukyy — Flat Design",
   "short_name": "PKL Lukyy",
-  "description": "Jurnal harian untuk mencatat, mengelola, dan mengekspor laporan PKL.",
+  "description": "Aplikasi laporan PKL harian dengan tampilan flat design yang bersih: catat, kelola, dan ekspor laporan.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#e8e5df",
-  "theme_color": "#222b3c",
+  "background_color": "#F5F4F2",
+  "theme_color": "#1D2BF0",
   "icons": [
     {
       "src": "icon-192.png",
