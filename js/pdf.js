@@ -328,8 +328,8 @@ async function downloadPDF(opsiCover, sertakanFoto = true, rekapMingguan = false
 
                 const blockElement = {
                     stack: [
-                        { text: '1. Laporan Kegiatan Harian', fontSize: 11, bold: true, margin: [0, 0, 0, 2] },
-                        { text: 'b. Bulan ' + bulan.toUpperCase(), fontSize: 11, bold: true, margin: [0, 0, 0, 8] }
+                        { text: '1. Laporan Kegiatan Harian', fontSize: 12, bold: true, margin: [0, 0, 0, 3] },
+                        { text: 'b. Bulan ' + bulan.toUpperCase(), fontSize: 12, bold: true, margin: [0, 0, 0, 9] }
                     ]
                 };
 
@@ -347,10 +347,10 @@ async function downloadPDF(opsiCover, sertakanFoto = true, rekapMingguan = false
                 for (let idx = 0; idx < dataBulanIni.length; idx++) {
                     const item = dataBulanIni[idx];
                     const baris = [
-                        { text: idx + 1, alignment: 'center', fontSize: 10 },
-                        { text: item.hari || '', fontSize: 10 },
-                        { text: item.tanggal || '', fontSize: 10 },
-                        { text: item.uraian || '', fontSize: 10 }
+                        { text: idx + 1, alignment: 'center', fontSize: 11 },
+                        { text: item.hari || '', fontSize: 11 },
+                        { text: item.tanggal || '', fontSize: 11 },
+                        { text: item.uraian || '', fontSize: 11 }
                     ];
 
                     if (sertakanFoto) {
@@ -380,10 +380,10 @@ async function downloadPDF(opsiCover, sertakanFoto = true, rekapMingguan = false
                     },
                     layout: {
                         fillColor: function (rowIndex) { return (rowIndex === 0) ? '#f0f0f0' : null; },
-                        paddingLeft: function() { return 3; },
-                        paddingRight: function() { return 3; },
-                        paddingTop: function() { return 4; },
-                        paddingBottom: function() { return 4; }
+                        paddingLeft: function() { return 4; },
+                        paddingRight: function() { return 4; },
+                        paddingTop: function() { return 6; },
+                        paddingBottom: function() { return 6; }
                     },
                     margin: [0, 0, 0, 15]
                 });
@@ -402,7 +402,7 @@ async function downloadPDF(opsiCover, sertakanFoto = true, rekapMingguan = false
                 headerSub: { fontSize: 12, bold: true, alignment: 'center' },
                 headerAddress: { fontSize: 11, alignment: 'center' },
                 headerSchool: { fontSize: 12, bold: true, alignment: 'center' },
-                tableHeader: { bold: true, fontSize: 10, color: 'black' }
+                tableHeader: { bold: true, fontSize: 11, color: 'black' }
             }
         };
 

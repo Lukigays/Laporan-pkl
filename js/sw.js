@@ -2,7 +2,7 @@
 // SERVICE WORKER — CACHING & OFFLINE MODE
 // ============================================================
 
-const CACHE_NAME = 'laporan-pkl-v15';
+const CACHE_NAME = 'laporan-pkl-v16';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

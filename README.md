@@ -95,7 +95,7 @@ Antarmuka memakai palet netral, ikon SVG garis sederhana, dan tidak menggunakan 
 
 ## 📄 Ekspor PDF
 
-Dialog ekspor menyediakan pilihan kover, **Sertakan Foto Bukti Kegiatan**, dan **Rekap Kegiatan Per Minggu**. Mode harian tanpa foto tetap mencetak nomor, hari, tanggal, dan uraian, tetapi menghilangkan kolom gambar. Mode rekap membuat satu tabel landscape untuk setiap minggu Senin–Minggu, menggabungkan uraian harian dengan koma sambil menyertakan label hari/tanggal, dan otomatis meniadakan foto. Nama file diberi akhiran `_Tanpa_Foto` atau `_Rekap_Mingguan_Tanpa_Foto`.
+Dialog ekspor menyediakan pilihan kover, **Sertakan Foto Bukti Kegiatan**, dan **Rekap Kegiatan Per Minggu**. Tabel kegiatan harian memakai teks dan jarak baris yang sedikit lebih besar agar lebih mudah dibaca. Mode harian tanpa foto tetap mencetak nomor, hari, tanggal, dan uraian, tetapi menghilangkan kolom gambar. Mode rekap membuat satu tabel landscape untuk setiap minggu Senin–Minggu, menggabungkan uraian harian dengan koma sambil menyertakan label hari/tanggal, dan otomatis meniadakan foto. Nama file diberi akhiran `_Tanpa_Foto` atau `_Rekap_Mingguan_Tanpa_Foto`.
 
 ## ☁️ Perbaikan Sinkronisasi Cloud
 
