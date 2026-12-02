@@ -58,7 +58,7 @@ function setBtnLoading(btnKey, isLoading, customHTML) {
         btn.style.pointerEvents = 'none';
         btn.innerHTML = customHTML || `
             <span class="flex items-center justify-center gap-2">
-                <svg class="animate-spin" style="width:18px;height:18px;" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <svg class="ui-spin" style="width:18px;height:18px;" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                     <circle style="opacity:0.25;" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                     <path style="opacity:0.75;" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                 </svg>
@@ -106,7 +106,7 @@ async function prosesLoginGoogle() {
     
     setBtnLoading('btnGoogle', true, `
         <span class="flex items-center justify-center gap-2">
-            <svg class="animate-spin" style="width:18px;height:18px;" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <svg class="ui-spin" style="width:18px;height:18px;" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                 <circle style="opacity:0.25;" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                 <path style="opacity:0.75;" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
             </svg>
@@ -155,7 +155,7 @@ async function simpanPasswordBaru() {
     
     const originalHtml = btn.innerHTML;
     btn.disabled = true;
-    btn.innerHTML = `<span class="flex items-center justify-center gap-2"><svg class="animate-spin" style="width:16px;height:16px;" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle style="opacity:0.25;" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path style="opacity:0.75;" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg><span>Menyimpan...</span></span>`;
+    btn.innerHTML = `<span class="flex items-center justify-center gap-2"><svg class="ui-spin" style="width:16px;height:16px;" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle style="opacity:0.25;" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path style="opacity:0.75;" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg><span>Menyimpan...</span></span>`;
     
     showToast("⏳ Memperbarui password...");
     
@@ -353,7 +353,7 @@ async function prosesLupaPassword() {
     
     const originalHtml = btn.innerHTML;
     btn.disabled = true;
-    btn.innerHTML = `<span class="animate-pulse">⏳ Mengirim...</span>`;
+    btn.innerHTML = `<span class="inline-flex items-center gap-2">${svgIcon('loader', 16, 'ui-spin')}<span>Mengirim...</span></span>`;
     
     try {
         showToast("⏳ Mengirim link reset password...");
@@ -387,6 +387,35 @@ const BATCH_INSERT_CLOUD = 8;
 const BATAS_BYTE_BATCH_CLOUD = 350 * 1024;
 const BATAS_FOTO_CLOUD = 256 * 1024;
 const MAKS_PERCOBAAN_SYNC_CLOUD = 3;
+
+function setCloudSyncStatus(state, message) {
+    const status = document.getElementById('cloudSyncStatus');
+    const spinner = document.getElementById('cloudSyncSpinner');
+    const icon = document.getElementById('cloudSyncStatusIcon');
+    const text = document.getElementById('cloudSyncStatusText');
+    const sedangMemuat = state === 'loading';
+    const ikonPerState = { success: 'check-circle', error: 'x-circle', warning: 'alert', info: 'info' };
+
+    if (status) {
+        status.classList.remove('hidden');
+        status.dataset.state = state;
+        status.setAttribute('aria-busy', sedangMemuat ? 'true' : 'false');
+    }
+    if (spinner) {
+        spinner.classList.toggle('hidden', !sedangMemuat);
+        if (sedangMemuat) spinner.innerHTML = svgIcon('loader', 18, 'ui-spin');
+    }
+    if (icon) {
+        icon.classList.toggle('hidden', sedangMemuat);
+        if (!sedangMemuat) icon.innerHTML = svgIcon(ikonPerState[state] || 'info', 18);
+    }
+    if (text) text.textContent = teksTanpaEmoji(message || '');
+
+    ['btnSimpanKeCloud', 'btnTarikDariCloud'].forEach(id => {
+        const button = document.getElementById(id);
+        if (button) button.disabled = sedangMemuat;
+    });
+}
 
 function tungguSyncCloud(ms) {
     return new Promise(resolve => setTimeout(resolve, ms));
@@ -425,7 +454,8 @@ async function jalankanPermintaanCloudDenganRetry(request, label = 'permintaan c
             errorTerakhir = err;
             if (!errorSyncBisaDicobaUlang(err) || percobaan === MAKS_PERCOBAAN_SYNC_CLOUD) break;
             console.warn(`${label} gagal pada percobaan ${percobaan}; akan dicoba ulang:`, err);
-            showToast(`⚠️ Koneksi cloud lambat. Mengulang ${label} (${percobaan + 1}/${MAKS_PERCOBAAN_SYNC_CLOUD})...`);
+            setCloudSyncStatus('loading', `Koneksi lambat. Mengulang ${label} (${percobaan + 1}/${MAKS_PERCOBAAN_SYNC_CLOUD}).`);
+            showToast(`Koneksi cloud lambat. Mengulang ${label} (${percobaan + 1}/${MAKS_PERCOBAAN_SYNC_CLOUD}).`);
             await tungguSyncCloud(700 * Math.pow(2, percobaan - 1));
         }
     }
@@ -554,21 +584,23 @@ function laporanCloudBelumBerubah(snapshot) {
 async function simpanKeCloud(opsi = {}) {
     const senyap = !!opsi.senyap;
     if (!supabaseClient || !currentUser) {
-        if (!senyap) showToast('⚠️ Belum login akun cloud!');
+        if (!senyap) showToast('Belum login akun cloud.');
         return;
     }
     if (sinkronisasiCloudSedangBerjalan) {
-        if (!senyap) showToast('⏳ Sinkronisasi cloud sedang berjalan, tunggu sebentar.');
+        if (!senyap) showToast('Sinkronisasi cloud sedang berjalan.');
         return;
     }
 
     sinkronisasiCloudSedangBerjalan = true;
     const userId = currentUser.id;
     const snapshotLokal = snapshotLaporanCloud();
-    if (!senyap) showToast('⏳ Menyiapkan data dan menyimpan ke Cloud...');
+    setCloudSyncStatus('loading', 'Menyiapkan laporan dan foto untuk dikirim ke cloud.');
+    if (!senyap) showToast('Menyiapkan data untuk disimpan ke cloud.');
 
     try {
         const baris = await siapkanBarisLaporanCloud(userId, snapshotLokal);
+        setCloudSyncStatus('loading', `Mengirim ${baris.length} laporan ke cloud.`);
         let errorTerakhir = null;
         for (let percobaan = 1; percobaan <= MAKS_PERCOBAAN_SYNC_CLOUD; percobaan++) {
             try {
@@ -582,17 +614,21 @@ async function simpanKeCloud(opsi = {}) {
                 errorTerakhir = err;
                 if (!errorSyncBisaDicobaUlang(err) || percobaan === MAKS_PERCOBAAN_SYNC_CLOUD) break;
                 console.warn(`Sinkronisasi cloud gagal pada percobaan ${percobaan}; akan dicoba ulang:`, err);
-                if (!senyap) showToast(`⚠️ Koneksi/server lambat. Mencoba ulang ${percobaan + 1}/${MAKS_PERCOBAAN_SYNC_CLOUD}...`);
+                setCloudSyncStatus('loading', `Koneksi lambat. Mengulang sinkronisasi (${percobaan + 1}/${MAKS_PERCOBAAN_SYNC_CLOUD}).`);
+                if (!senyap) showToast(`Koneksi lambat. Mengulang sinkronisasi (${percobaan + 1}/${MAKS_PERCOBAAN_SYNC_CLOUD}).`);
                 await tungguSyncCloud(700 * Math.pow(2, percobaan - 1));
             }
         }
         if (errorTerakhir) throw errorTerakhir;
 
         dataTelahBerubah = !laporanCloudBelumBerubah(snapshotLokal);
-        if (!senyap) showToast(`✅ ${baris.length} laporan berhasil disinkronkan ke Cloud!`);
+        setCloudSyncStatus('success', `${baris.length} laporan selesai disimpan ke cloud.`);
+        if (!senyap) showToast(`${baris.length} laporan berhasil disinkronkan ke cloud.`);
     } catch (err) {
         console.error('Gagal sinkronisasi ke Cloud:', err);
-        showToast(`❌ Gagal sinkronisasi: ${keteranganErrorSyncCloud(err)}`);
+        const pesanError = keteranganErrorSyncCloud(err);
+        setCloudSyncStatus('error', `Sinkronisasi gagal: ${pesanError}`);
+        showToast(`Gagal sinkronisasi: ${pesanError}`);
         // Tetap dirty agar sinkronisasi otomatis berikutnya bisa mencoba ulang.
         dataTelahBerubah = true;
     } finally {
@@ -617,7 +653,8 @@ async function tarikDariCloud() {
     const userId = currentUser.id;
     const ukuranHalaman = 20; // respons berisi foto Base64, jadi jangan tarik ribuan baris sekaligus
     const semuaBaris = [];
-    showToast('⏳ Mengambil data Cloud per halaman...');
+    setCloudSyncStatus('loading', 'Mengambil data cloud ke perangkat.');
+    showToast('Mengambil data cloud per halaman.');
 
     try {
         for (let offset = 0; ; offset += ukuranHalaman) {
@@ -645,13 +682,17 @@ async function tarikDariCloud() {
             dataLaporan = laporanBaru;
             dataTelahBerubah = false;
             renderSemuaData();
-            showToast(`✅ ${laporanBaru.length} laporan berhasil ditarik dari Cloud!`);
+            setCloudSyncStatus('success', `${laporanBaru.length} laporan selesai diambil dari cloud.`);
+            showToast(`${laporanBaru.length} laporan berhasil ditarik dari cloud.`);
         } else {
-            showToast('⚠️ Belum ada data tersimpan di akun cloud Anda. Data lokal tidak diubah.');
+            setCloudSyncStatus('info', 'Cloud belum memiliki laporan. Data lokal tetap dipertahankan.');
+            showToast('Belum ada data tersimpan di akun cloud. Data lokal tidak diubah.');
         }
     } catch (err) {
         console.error('Gagal tarik cloud:', err);
-        showToast(`❌ Gagal mengambil data Cloud: ${keteranganErrorSyncCloud(err)}`);
+        const pesanError = keteranganErrorSyncCloud(err);
+        setCloudSyncStatus('error', `Pengambilan data gagal: ${pesanError}`);
+        showToast(`Gagal mengambil data cloud: ${pesanError}`);
     } finally {
         sinkronisasiCloudSedangBerjalan = false;
     }

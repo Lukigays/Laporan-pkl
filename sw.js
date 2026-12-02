@@ -2,7 +2,7 @@
 // SERVICE WORKER — CACHING & OFFLINE MODE (FLAT DESIGN BUILD)
 // ============================================================
 
-const CACHE_NAME = 'laporan-pkl-flat-v5';
+const CACHE_NAME = 'laporan-pkl-flat-v9';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -21,13 +21,6 @@ const ASSETS_TO_CACHE = [
   './js/vendor/tailwind.js',
   './js/vendor/localforage.min.js',
   './js/vendor/confetti.browser.min.js',
-  './css/fonts/emoji-1.woff2',
-  './css/fonts/emoji-2.woff2',
-  './css/fonts/emoji-3.woff2',
-  './css/fonts/emoji-4.woff2',
-  './css/fonts/emoji-5.woff2',
-  './css/fonts/emoji-7.woff2',
-  './css/fonts/emoji-9.woff2',
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',

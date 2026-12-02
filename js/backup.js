@@ -18,16 +18,16 @@ function tampilkanStatusBackup(status, judul, pesan) {
     const pesanEl = document.getElementById('statusBackupMessage');
     const sedangMemproses = status === 'loading';
     const ikonStatus = {
-        success: '✅',
-        warning: '⚠️',
-        error: '❌',
-        info: 'ℹ️'
+        success: 'check-circle',
+        warning: 'alert',
+        error: 'x-circle',
+        info: 'info'
     };
 
     if (spinner) spinner.classList.toggle('hidden', !sedangMemproses);
     if (icon) {
         icon.classList.toggle('hidden', sedangMemproses);
-        icon.textContent = ikonStatus[status] || '💾';
+        icon.innerHTML = svgIcon(ikonStatus[status] || 'file', 26);
     }
     if (judulEl) judulEl.textContent = judul || (sedangMemproses ? 'Memproses...' : 'Selesai');
     if (pesanEl) pesanEl.textContent = pesan || '';

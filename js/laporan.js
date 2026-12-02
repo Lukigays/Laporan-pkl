@@ -291,7 +291,7 @@ function renderSemuaData() {
                                 <td style="border: 1px solid black; padding: 5px; text-align: center; width: 40px;">${idxTampil}</td>
                                 <td style="border: 1px solid black; padding: 5px; width: 80px;">${item.hari}</td>
                                 <td style="border: 1px solid black; padding: 5px; width: 90px;">${item.tanggal}</td>
-                                <td style="border: 1px solid black; padding: 5px; width: auto;">${item.uraian}</td>
+                                <td data-user-content class="user-report-text" style="border: 1px solid black; padding: 5px; width: auto;">${item.uraian}</td>
                                 <td style="border: 1px solid black; padding: 5px; text-align: center; width: 100px;">
                                     ${fotoHtml}
                                 </td>

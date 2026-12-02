@@ -3,10 +3,10 @@
 // ============================================================
 
 const langkahTour = [
-    { icon: '🚀', title: 'Selamat Datang di Laporan PKL', desc: 'Aplikasi canggih untuk menyusun dan mengekspor laporan PKL harian Anda dengan mudah.' },
-    { icon: '📝', title: 'Tab Input Data', desc: 'Gunakan tab ini untuk mencatat kegiatan baru harian Anda.' },
-    { icon: '✏️', title: 'Tab Pengeditan Laporan', desc: 'Pilih dan edit catatan laporan sebelumnya secara cepat.' },
-    { icon: '📋', title: 'Tab Laporan & PDF', desc: 'Lihat ringkasan statistik, saring data, lalu unduh dokumen ke format PDF.' }
+    { icon: 'sparkles', title: 'Selamat Datang di Laporan PKL', desc: 'Aplikasi untuk menyusun dan mengekspor laporan PKL harian Anda.' },
+    { icon: 'file-text', title: 'Tab Input Data', desc: 'Gunakan tab ini untuk mencatat kegiatan baru harian Anda.' },
+    { icon: 'edit', title: 'Tab Pengeditan Laporan', desc: 'Pilih dan edit catatan laporan sebelumnya.' },
+    { icon: 'clipboard', title: 'Tab Laporan & PDF', desc: 'Lihat statistik, saring data, lalu unduh dokumen PDF.' }
 ];
 let indexTourAktif = 0;
 
@@ -25,7 +25,7 @@ function bukaTourManual() {
 
 function renderTourStep() {
     const step = langkahTour[indexTourAktif];
-    document.getElementById('tourIcon').innerText = step.icon;
+    document.getElementById('tourIcon').innerHTML = svgIcon(step.icon, 30);
     document.getElementById('tourTitle').innerText = step.title;
     document.getElementById('tourDesc').innerText = step.desc;
     for (let i = 0; i < 4; i++) {

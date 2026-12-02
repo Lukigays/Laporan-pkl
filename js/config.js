@@ -14,17 +14,17 @@ function initTailwindConfig() {
                     display: ['Inter', 'system-ui', 'sans-serif'],
                 },
                 colors: {
-                    // Palet FLAT DESIGN
-                    brand: { DEFAULT: '#1D2BF0', dark: '#1723C9', 100: '#E4E6FE', 50: '#F1F2FE' },
+                    // Palet netral dengan satu aksen biru
+                    brand: { DEFAULT: '#2563EB', dark: '#1D4ED8', 100: '#DBEAFE', 50: '#EFF6FF' },
                     flat: {
-                        ink: '#12161F', muted: '#6B7280', line: '#EBE9F0',
-                        surface: '#F5F4F2', navy: '#131A2B',
-                        lilac: '#E7C6F7', lilacSoft: '#F3E1FB', pinkSoft: '#EFC4F6',
-                        sky: '#BEE7FB', mint: '#D9F6E6', danger: '#E5484D'
+                        ink: '#0F172A', muted: '#64748B', line: '#E2E8F0',
+                        surface: '#F8FAFC', navy: '#1E293B',
+                        lilac: '#E2E8F0', lilacSoft: '#F8FAFC', pinkSoft: '#F1F5F9',
+                        sky: '#F1F5F9', mint: '#F1F5F9', danger: '#DC2626'
                     },
-                    // Alias lama (dipakai oleh beberapa template JS) → diarahkan ke palet flat
-                    accent: { DEFAULT: '#1D2BF0', light: '#1D2BF0', dark: '#1723C9' },
-                    cosmic: { purple: '#1D2BF0', violet: '#4B4DF5', pink: '#EFC4F6', rose: '#E5484D' }
+                    // Alias warna lama untuk kompatibilitas template
+                    accent: { DEFAULT: '#2563EB', light: '#3B82F6', dark: '#1D4ED8' },
+                    cosmic: { purple: '#2563EB', violet: '#3B82F6', pink: '#F1F5F9', rose: '#DC2626' }
                 }
             }
         }

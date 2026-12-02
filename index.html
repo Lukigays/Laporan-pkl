@@ -9,9 +9,7 @@
 
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/png" href="favicon.png">
-    <!-- Emoji & font utama dimuat lebih awal supaya ikon tidak berkedip -->
-    <link rel="preload" as="font" type="font/woff2" href="css/fonts/emoji-3.woff2" crossorigin>
-    <link rel="preload" as="font" type="font/woff2" href="css/fonts/emoji-7.woff2" crossorigin>
+    <!-- Font utama dimuat lebih awal agar tampilan tetap ringan -->
     <link rel="preload" as="font" type="font/woff2" href="css/fonts/inter-400-latin.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="css/fonts/inter-600-latin.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="css/fonts/inter-700-latin.woff2" crossorigin>
@@ -45,7 +43,7 @@
     <!-- ============================== TOAST ============================== -->
     <div id="toast-container" class="fixed top-6 right-6 z-[110] transform translate-x-full opacity-0 pointer-events-none transition-all duration-300">
         <div id="toast-box" class="flex items-center gap-3">
-            <span id="toast-icon" class="text-lg">⚡</span>
+            <span id="toast-icon" class="toast-icon" data-svg-icon="zap" aria-hidden="true"></span>
             <p id="toast-message" class="text-sm font-semibold">Pesan...</p>
         </div>
     </div>
@@ -54,12 +52,12 @@
     <div id="modalStatusBackup" class="fixed inset-0 z-[200] hidden modal-overlay flex justify-center items-center p-4" role="dialog" aria-modal="true" aria-labelledby="statusBackupTitle">
         <div class="modal-content w-full max-w-sm p-7 text-center">
             <div id="statusBackupSpinner" class="flex justify-center mb-4" aria-hidden="true">
-                <svg class="animate-spin" style="width:40px;height:40px;color:var(--blue);" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <svg class="ui-spin" style="width:40px;height:40px;color:var(--blue);" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                     <circle style="opacity:.25;" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                     <path style="opacity:.85;" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
                 </svg>
             </div>
-            <div id="statusBackupIcon" class="hidden icon-tile mx-auto mb-4" style="width:52px;height:52px;border-radius:18px;font-size:24px;">💾</div>
+            <div id="statusBackupIcon" class="hidden icon-tile mx-auto mb-4" style="width:52px;height:52px;border-radius:12px;"><span data-svg-icon="file" aria-hidden="true"></span></div>
             <h3 id="statusBackupTitle" class="text-lg font-bold mb-2">Memproses backup...</h3>
             <p id="statusBackupMessage" class="text-sm leading-relaxed mb-5" style="color:var(--muted);" aria-live="polite">Mohon tunggu sebentar.</p>
             <button id="statusBackupClose" type="button" onclick="tutupStatusBackup()" class="hidden flat-btn flat-btn-primary">Tutup</button>
@@ -70,13 +68,13 @@
     <div id="modalResetPassword" class="fixed inset-0 z-[130] hidden modal-overlay flex justify-center items-center p-4 transition-all duration-300 opacity-0">
         <div class="modal-content w-full max-w-md p-8 text-center relative transform scale-95 transition-transform">
             <span class="chip-soft absolute right-6 top-6">Password baru</span>
-            <div class="icon-tile mx-auto mb-4" style="width:56px;height:56px;border-radius:20px;font-size:24px;">🔐</div>
+            <div class="icon-tile mx-auto mb-4" style="width:56px;height:56px;border-radius:20px;font-size:24px;"><span class="ui-inline-icon" data-svg-icon="lock" aria-hidden="true"></span></div>
             <h3 class="text-xl font-bold mb-2">Buat Password Baru</h3>
             <p class="text-sm mb-6 rounded-2xl px-4 py-3 text-left" style="background:var(--blue-050);color:var(--ink-soft);">
                 Masukkan password baru untuk akun laporan PKL Anda.
             </p>
             <input type="password" id="newPasswordInput" class="flat-input w-full mb-6" placeholder="Password baru (min. 6 karakter)">
-            <button onclick="simpanPasswordBaru()" class="flat-btn flat-btn-primary flat-btn-block flat-btn-lg">💾 Simpan Password Baru</button>
+            <button onclick="simpanPasswordBaru()" class="flat-btn flat-btn-primary flat-btn-block flat-btn-lg"><span class="ui-inline-icon" data-svg-icon="file" aria-hidden="true"></span> Simpan Password Baru</button>
         </div>
     </div>
 
@@ -84,7 +82,7 @@
     <div id="modalTour" class="fixed inset-0 z-[120] hidden modal-overlay flex justify-center items-center p-4 transition-all duration-300 opacity-0">
         <div class="modal-content w-full max-w-lg p-8 text-center relative transform scale-95 transition-transform">
             <span class="chip-soft">Panduan</span>
-            <div id="tourIcon" class="icon-tile mx-auto mb-5 mt-4" style="width:64px;height:64px;border-radius:22px;font-size:28px;">🚀</div>
+            <div id="tourIcon" class="icon-tile mx-auto mb-5 mt-4" style="width:64px;height:64px;border-radius:22px;font-size:28px;"><span class="ui-inline-icon" data-svg-icon="arrow-right" aria-hidden="true"></span></div>
             <h3 id="tourTitle" class="text-xl font-bold mb-3">Selamat Datang</h3>
             <p id="tourDesc" class="text-sm mb-8 leading-relaxed" style="color:var(--muted);">
                 Aplikasi praktis untuk mencatat kegiatan PKL harian Anda.
@@ -109,7 +107,7 @@
         <div class="modal-content w-full max-w-md flex flex-col overflow-hidden">
             <div class="modal-topbar">
                 <div class="flex items-center gap-3">
-                    <div class="icon-tile sm sky">☁️</div>
+                    <div class="icon-tile sm sky"><span class="ui-inline-icon" data-svg-icon="cloud" aria-hidden="true"></span></div>
                     <div>
                         <h3 class="text-base font-bold leading-tight">Sinkronisasi Cloud</h3>
                         <p class="text-[11px]" style="color:var(--muted);">Supabase akun</p>
@@ -139,17 +137,17 @@
                 </div>
 
                 <div>
-                    <label class="flat-label">📧 Email</label>
+                    <label class="flat-label"><span class="ui-inline-icon" data-svg-icon="mail" aria-hidden="true"></span> Email</label>
                     <input type="email" id="authEmail" class="flat-input" placeholder="nama@email.com">
                 </div>
                 <div>
-                    <label class="flat-label">🔑 Password</label>
+                    <label class="flat-label"><span class="ui-inline-icon" data-svg-icon="key" aria-hidden="true"></span> Password</label>
                     <input type="password" id="authPassword" class="flat-input" placeholder="Minimal 6 karakter">
                 </div>
 
                 <div class="flex flex-col gap-3 pt-1">
-                    <button onclick="prosesLoginAuth()" class="flat-btn flat-btn-primary flat-btn-block flat-btn-lg">🔑 Masuk (Login)</button>
-                    <button onclick="prosesRegisterAuth()" class="flat-btn flat-btn-soft flat-btn-block flat-btn-lg">✨ Daftar Akun Baru</button>
+                    <button onclick="prosesLoginAuth()" class="flat-btn flat-btn-primary flat-btn-block flat-btn-lg"><span class="ui-inline-icon" data-svg-icon="key" aria-hidden="true"></span> Masuk (Login)</button>
+                    <button onclick="prosesRegisterAuth()" class="flat-btn flat-btn-soft flat-btn-block flat-btn-lg"><span class="ui-inline-icon" data-svg-icon="sparkles" aria-hidden="true"></span> Daftar Akun Baru</button>
                     <button onclick="prosesLupaPassword()" class="text-xs py-2" style="color:var(--muted);background:none;border:0;cursor:pointer;">Lupa password?</button>
                 </div>
             </div>
@@ -161,7 +159,7 @@
         <div class="modal-content w-full max-w-md flex flex-col overflow-hidden">
             <div class="modal-topbar">
                 <div class="flex items-center gap-3">
-                    <div class="icon-tile sm lilac">📑</div>
+                    <div class="icon-tile sm lilac"><span class="ui-inline-icon" data-svg-icon="file-text" aria-hidden="true"></span></div>
                     <div>
                         <h3 class="text-base font-bold leading-tight">Opsi Ekspor PDF</h3>
                         <p class="text-[11px]" style="color:var(--muted);">Pilih format dokumen</p>
@@ -192,10 +190,17 @@
                             <p class="text-xs mt-0.5" style="color:var(--muted);">Matikan untuk PDF tanpa foto dan tanpa kolom gambar; keterangan laporan tetap dicetak.</p>
                         </div>
                     </label>
+                    <label class="flex items-center gap-4 p-4 rounded-2xl cursor-pointer transition-all" style="background:#F6F5FF;border:1px solid #E7E5F7;">
+                        <input type="checkbox" id="opsiRekapMingguan" onchange="sinkronkanOpsiRekapMingguan()" class="w-5 h-5">
+                        <div>
+                            <p class="font-semibold text-sm">Rekap Kegiatan Per Minggu</p>
+                            <p class="text-xs mt-0.5" style="color:var(--muted);">Satu tabel landscape per minggu; uraian tiap hari digabung dengan koma. Otomatis tanpa foto.</p>
+                        </div>
+                    </label>
                 </div>
                 <div class="flex gap-3">
                     <button type="button" onclick="tutupOspiExport()" class="flat-btn flat-btn-ghost flex-1 flat-btn-lg">Batal</button>
-                    <button type="button" onclick="prosesEksekusiPDF()" class="flat-btn flat-btn-primary flex-1 flat-btn-lg">⬇️ Unduh PDF</button>
+                    <button type="button" onclick="prosesEksekusiPDF()" class="flat-btn flat-btn-primary flex-1 flat-btn-lg"><span class="ui-inline-icon" data-svg-icon="download" aria-hidden="true"></span> Unduh PDF</button>
                 </div>
             </div>
         </div>
@@ -206,7 +211,7 @@
         <div class="modal-content w-full max-w-md flex flex-col overflow-hidden p-6">
             <div class="flex justify-between items-center mb-4">
                 <div class="flex items-center gap-3">
-                    <div class="icon-tile sm">📷</div>
+                    <div class="icon-tile sm"><span class="ui-inline-icon" data-svg-icon="camera" aria-hidden="true"></span></div>
                     <h3 class="text-base font-bold">Kamera Web</h3>
                 </div>
                 <button onclick="tutupKamera()" class="modal-close" aria-label="Tutup">&times;</button>
@@ -219,15 +224,15 @@
             </div>
 
             <div id="kontrolKameraAktif" class="flex justify-center w-full">
-                <button onclick="ambilFoto()" class="flat-btn flat-btn-primary flat-btn-block flat-btn-lg">📸 Jepret Foto</button>
+                <button onclick="ambilFoto()" class="flat-btn flat-btn-primary flat-btn-block flat-btn-lg"><span class="ui-inline-icon" data-svg-icon="camera" aria-hidden="true"></span> Jepret Foto</button>
             </div>
 
             <div id="kontrolKameraHasil" class="hidden flex-col gap-3">
                 <div class="flex gap-2">
-                    <button onclick="ulangiFoto()" class="flat-btn flat-btn-ghost flex-1 flat-btn-lg">🔄 Ulangi</button>
-                    <button onclick="simpanKeGaleri()" class="flat-btn flat-btn-pink flex-1 flat-btn-lg">⬇️ Simpan Galeri</button>
+                    <button onclick="ulangiFoto()" class="flat-btn flat-btn-ghost flex-1 flat-btn-lg"><span class="ui-inline-icon" data-svg-icon="refresh" aria-hidden="true"></span> Ulangi</button>
+                    <button onclick="simpanKeGaleri()" class="flat-btn flat-btn-pink flex-1 flat-btn-lg"><span class="ui-inline-icon" data-svg-icon="download" aria-hidden="true"></span> Simpan Galeri</button>
                 </div>
-                <button onclick="gunakanFoto()" class="flat-btn flat-btn-primary flat-btn-block flat-btn-lg">✅ Gunakan Foto Ini</button>
+                <button onclick="gunakanFoto()" class="flat-btn flat-btn-primary flat-btn-block flat-btn-lg"><span class="ui-inline-icon" data-svg-icon="check-circle" aria-hidden="true"></span> Gunakan Foto Ini</button>
             </div>
         </div>
     </div>
@@ -237,7 +242,7 @@
         <div class="modal-content w-full max-w-2xl flex flex-col overflow-hidden max-h-[90vh]">
             <div class="modal-topbar">
                 <div class="flex items-center gap-3">
-                    <div class="icon-tile sm">⚙️</div>
+                    <div class="icon-tile sm"><span class="ui-inline-icon" data-svg-icon="settings" aria-hidden="true"></span></div>
                     <div>
                         <h3 class="text-base font-bold leading-tight">Pengaturan &amp; Profil</h3>
                         <p class="text-[11px]" style="color:var(--muted);">Profil, periode PKL, backup data</p>
@@ -250,49 +255,54 @@
 
                 <!-- CLOUD SYNC -->
                 <div class="flat-card p-5 panel-sky">
-                    <h4 class="text-sm font-bold mb-3 flex items-center gap-2">☁️ Sinkronisasi Cloud</h4>
+                    <h4 class="text-sm font-bold mb-3 flex items-center gap-2"><span class="ui-inline-icon" data-svg-icon="cloud" aria-hidden="true"></span> Sinkronisasi Cloud</h4>
                     <p id="labelStatusAuth" class="text-xs mb-3 inline-block rounded-full px-3 py-1.5" style="background:#fff;color:var(--muted);">Status: belum masuk akun cloud.</p>
-                    <p class="text-[11px] mb-4 leading-relaxed" style="color:var(--muted);">Sinkronisasi dikirim bertahap agar tidak timeout. Foto hanya diperkecil pada salinan cloud; foto asli di perangkat tetap utuh.</p>
+                    <p class="text-[11px] mb-4 leading-relaxed" style="color:var(--muted);">Data dikirim bertahap agar sinkronisasi lebih stabil. Foto cloud dikecilkan; foto asli di perangkat tetap utuh.</p>
                     <div id="wrapperTombolAuth" class="flex gap-3">
                         <button onclick="bukaModalAuth()" class="flat-btn flat-btn-navy">Masuk / Daftar</button>
                     </div>
                     <div id="wrapperTombolSync" class="hidden flex gap-3 flex-wrap">
-                        <button onclick="simpanKeCloud()" class="flat-btn flat-btn-navy">⬆️ Simpan ke Cloud</button>
-                        <button onclick="tarikDariCloud()" class="flat-btn flat-btn-ghost">⬇️ Ambil dari Cloud</button>
-                        <button onclick="logoutAuth()" class="flat-btn flat-btn-danger">Keluar</button>
+                        <button id="btnSimpanKeCloud" onclick="simpanKeCloud()" class="flat-btn flat-btn-navy"><span data-svg-icon="cloud-upload" aria-hidden="true"></span><span>Simpan ke Cloud</span></button>
+                        <button id="btnTarikDariCloud" onclick="tarikDariCloud()" class="flat-btn flat-btn-ghost"><span data-svg-icon="cloud-download" aria-hidden="true"></span><span>Ambil dari Cloud</span></button>
+                        <button onclick="logoutAuth()" class="flat-btn flat-btn-danger"><span data-svg-icon="user" aria-hidden="true"></span><span>Keluar</span></button>
+                    </div>
+                    <div id="cloudSyncStatus" class="cloud-sync-status hidden mt-4" role="status" aria-live="polite" aria-busy="false">
+                        <span id="cloudSyncSpinner" class="hidden" aria-hidden="true"></span>
+                        <span id="cloudSyncStatusIcon" class="hidden" aria-hidden="true"></span>
+                        <span id="cloudSyncStatusText"></span>
                     </div>
                 </div>
 
                 <!-- PROFIL -->
                 <div class="flat-card p-6">
-                    <h4 class="text-sm font-bold mb-4">✏️ Edit Profil Pengguna</h4>
+                    <h4 class="text-sm font-bold mb-4"><span class="ui-inline-icon" data-svg-icon="edit" aria-hidden="true"></span> Edit Profil Pengguna</h4>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div class="md:col-span-2">
-                            <label class="flat-label">👤 Nama Lengkap</label>
+                            <label class="flat-label"><span class="ui-inline-icon" data-svg-icon="user" aria-hidden="true"></span> Nama Lengkap</label>
                             <input type="text" id="setNama" class="flat-input" placeholder="Contoh: Lukyy">
                         </div>
                         <div>
-                            <label class="flat-label">🏫 Kelas</label>
+                            <label class="flat-label"><span class="ui-inline-icon" data-svg-icon="building" aria-hidden="true"></span> Kelas</label>
                             <input type="text" id="setKelas" class="flat-input" placeholder="Contoh: XII">
                         </div>
                         <div>
-                            <label class="flat-label">🆔 NIS / NISN</label>
+                            <label class="flat-label"><span class="ui-inline-icon" data-svg-icon="id-card" aria-hidden="true"></span> NIS / NISN</label>
                             <input type="text" id="setNis" class="flat-input" placeholder="Contoh: 1234567890">
                         </div>
                         <div class="md:col-span-2">
-                            <label class="flat-label">📍 Alamat Tempat PKL</label>
+                            <label class="flat-label"><span class="ui-inline-icon" data-svg-icon="map-pin" aria-hidden="true"></span> Alamat Tempat PKL</label>
                             <input type="text" id="setAlamat" class="flat-input" placeholder="Contoh: PT. Teknologi Indonesia">
                         </div>
                         <div>
-                            <label class="flat-label">🎓 Program Keahlian</label>
+                            <label class="flat-label"><span class="ui-inline-icon" data-svg-icon="graduation" aria-hidden="true"></span> Program Keahlian</label>
                             <input type="text" id="setProgKeahlian" class="flat-input" placeholder="Teknik Komputer">
                         </div>
                         <div>
-                            <label class="flat-label">💻 Konsentrasi Keahlian</label>
+                            <label class="flat-label"><span class="ui-inline-icon" data-svg-icon="monitor" aria-hidden="true"></span> Konsentrasi Keahlian</label>
                             <input type="text" id="setKonsKeahlian" class="flat-input" placeholder="Teknik Jaringan">
                         </div>
                         <div class="md:col-span-2">
-                            <label class="flat-label">📅 Tahun Pelajaran</label>
+                            <label class="flat-label"><span class="ui-inline-icon" data-svg-icon="calendar" aria-hidden="true"></span> Tahun Pelajaran</label>
                             <input type="text" id="setTahun" class="flat-input" placeholder="Contoh: 2026...">
                         </div>
                     </div>
@@ -300,44 +310,44 @@
 
                 <!-- LOGO SEKOLAH -->
                 <div class="flat-card p-5 panel-lilac">
-                    <h4 class="text-sm font-bold mb-3">🏫 Logo Sekolah</h4>
+                    <h4 class="text-sm font-bold mb-3"><span class="ui-inline-icon" data-svg-icon="building" aria-hidden="true"></span> Logo Sekolah</h4>
                     <p class="text-xs mb-4 rounded-2xl px-4 py-3" style="background:#fff;color:var(--ink-soft);">
                         Upload foto logo sekolah dari galeri HP atau tempel URL direct link PNG.
                     </p>
                     <div class="mb-4">
-                        <label class="flat-label">🔗 Direct Link URL (opsional)</label>
+                        <label class="flat-label"><span class="ui-inline-icon" data-svg-icon="link" aria-hidden="true"></span> Direct Link URL (opsional)</label>
                         <input type="text" id="inputUrlLogoCatbox" onchange="simpanUrlLogoCatbox(this.value)" class="flat-input text-xs" placeholder="https://i.postimg.cc/xxxx/logo.png">
                     </div>
                     <div class="flex items-center gap-4 flex-wrap">
                         <div id="previewLogoContainer" class="w-20 h-20 rounded-2xl flex items-center justify-center overflow-hidden p-1" style="background:#fff;border:1px solid #EFE3F9;">
                             <img id="previewLogoSekolah" src="" alt="Logo" class="w-full h-full object-contain hidden">
-                            <span id="placeholderLogo" class="text-3xl">🏫</span>
+                            <span id="placeholderLogo" class="text-3xl"><span class="ui-inline-icon" data-svg-icon="building" aria-hidden="true"></span></span>
                         </div>
                         <div class="flex-1" style="min-width:200px;">
                             <input type="file" id="inputLogoSekolah" accept="image/*" class="flat-input text-xs" onchange="previewLogoUpload(this)">
                             <p class="text-[10px] mt-2" style="color:var(--muted);">*Pilih file foto dari galeri HP.</p>
                         </div>
-                        <button onclick="hapusLogoSekolah()" id="btnHapusLogo" class="hidden flat-btn flat-btn-danger flat-btn-sm">🗑️ Hapus</button>
+                        <button onclick="hapusLogoSekolah()" id="btnHapusLogo" class="hidden flat-btn flat-btn-danger flat-btn-sm"><span class="ui-inline-icon" data-svg-icon="trash" aria-hidden="true"></span> Hapus</button>
                     </div>
                 </div>
 
                 <!-- PERIODE PKL -->
                 <div class="flat-card p-5 panel-mint">
-                    <h4 class="text-sm font-bold mb-1">📆 Periode &amp; Target PKL</h4>
+                    <h4 class="text-sm font-bold mb-1"><span class="ui-inline-icon" data-svg-icon="calendar" aria-hidden="true"></span> Periode &amp; Target PKL</h4>
                     <p class="text-xs mb-4 rounded-2xl px-4 py-3" style="background:#fff;color:var(--ink-soft);">
                         Dipakai untuk menampilkan <b>laporan PKL dari bulan apa sampai bulan apa</b> dan menghitung target hari kerja.
                     </p>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <label class="flat-label">🚀 Tanggal Mulai PKL</label>
+                            <label class="flat-label"><span class="ui-inline-icon" data-svg-icon="arrow-right" aria-hidden="true"></span> Tanggal Mulai PKL</label>
                             <input type="date" id="setPklMulai" class="flat-input">
                         </div>
                         <div>
-                            <label class="flat-label">🏁 Tanggal Selesai PKL</label>
+                            <label class="flat-label"><span class="ui-inline-icon" data-svg-icon="flag" aria-hidden="true"></span> Tanggal Selesai PKL</label>
                             <input type="date" id="setPklSelesai" class="flat-input">
                         </div>
                         <div>
-                            <label class="flat-label">🎯 Target Hari Kerja</label>
+                            <label class="flat-label"><span class="ui-inline-icon" data-svg-icon="target" aria-hidden="true"></span> Target Hari Kerja</label>
                             <input type="number" id="setTargetHari" min="1" class="flat-input" placeholder="Kosongkan = otomatis">
                             <p class="text-[10px] mt-2" style="color:var(--muted);">Misalnya target 90 hari kerja.</p>
                         </div>
@@ -346,13 +356,13 @@
                                 <input type="checkbox" id="setAutoLibur" class="w-4 h-4">
                                 Auto libur hari Minggu
                             </label>
-                            <button type="button" onclick="isiLiburOtomatisRentang()" class="flat-btn flat-btn-ghost flat-btn-sm">⚡ Isi sekarang</button>
+                            <button type="button" onclick="isiLiburOtomatisRentang()" class="flat-btn flat-btn-ghost flat-btn-sm"><span class="ui-inline-icon" data-svg-icon="zap" aria-hidden="true"></span> Isi sekarang</button>
                         </div>
                     </div>
 
                     <div class="my-5" style="height:1px;background:rgba(0,0,0,.06);"></div>
 
-                    <h4 class="text-xs font-bold mb-2">🔴 Tanggal Merah</h4>
+                    <h4 class="text-xs font-bold mb-2"><span class="ui-inline-icon" data-svg-icon="alert" aria-hidden="true"></span> Tanggal Merah</h4>
                     <p class="text-[11px] leading-relaxed mb-3 rounded-2xl px-4 py-3" style="background:#fff;color:var(--ink-soft);">
                         Sudah <b>otomatis</b> — seperti kalender HP. Tanggal merah tampil di kalender dengan keterangan nama liburnya.
                     </p>
@@ -363,28 +373,28 @@
 
                 <!-- BACKUP -->
                 <div class="flat-card p-5">
-                    <h4 class="text-sm font-bold mb-2">💾 Backup &amp; Restore Database (JSON)</h4>
+                    <h4 class="text-sm font-bold mb-2"><span class="ui-inline-icon" data-svg-icon="file" aria-hidden="true"></span> Backup &amp; Restore Database (JSON)</h4>
                     <p class="text-[11px] leading-relaxed mb-3" style="color:var(--muted);">
                         Backup mencakup semua data lokal: laporan, foto bukti, profil, dan kalender. Simpan file JSON ini di perangkat lain/cloud sebagai salinan aman.
                     </p>
                     <div class="flex gap-3 flex-wrap">
-                        <button type="button" onclick="eksporDataJSON()" class="flat-btn flat-btn-soft flex-1">📤 Unduh Backup Database</button>
-                        <label class="flat-btn flat-btn-ghost flex-1 cursor-pointer">📥 Pulihkan Backup<input type="file" id="inputImporJSON" accept=".json,application/json" onchange="imporDataJSON(event)" class="hidden"></label>
+                        <button type="button" onclick="eksporDataJSON()" class="flat-btn flat-btn-soft flex-1"><span class="ui-inline-icon" data-svg-icon="upload" aria-hidden="true"></span> Unduh Backup Database</button>
+                        <label class="flat-btn flat-btn-ghost flex-1 cursor-pointer"><span class="ui-inline-icon" data-svg-icon="download" aria-hidden="true"></span> Pulihkan Backup<input type="file" id="inputImporJSON" accept=".json,application/json" onchange="imporDataJSON(event)" class="hidden"></label>
                     </div>
                 </div>
 
                 <!-- ZONA BAHAYA -->
                 <div class="flat-card p-5" style="background:var(--danger-soft);border-color:#F6D2D3;">
-                    <h4 class="text-sm font-bold mb-2" style="color:#B02328;">⚠️ Zona Bahaya: Hapus Semua Data</h4>
+                    <h4 class="text-sm font-bold mb-2" style="color:#B02328;"><span class="ui-inline-icon" data-svg-icon="alert" aria-hidden="true"></span> Zona Bahaya: Hapus Semua Data</h4>
                     <p class="text-xs mb-3" style="color:#8C2F32;">Ketik kata <b>HAPUS</b> untuk mengaktifkan tombol:</p>
                     <input type="text" id="inputKonfirmasiHapus" oninput="cekKonfirmasiHapus(this)" class="flat-input w-full text-xs mb-3" placeholder="Ketik HAPUS di sini...">
-                    <button id="btnHapusSemuaData" onclick="hapusSemuaDataLaporan()" disabled class="flat-btn flat-btn-block">🗑️ Hapus Seluruh Laporan</button>
+                    <button id="btnHapusSemuaData" onclick="hapusSemuaDataLaporan()" disabled class="flat-btn flat-btn-block"><span class="ui-inline-icon" data-svg-icon="trash" aria-hidden="true"></span> Hapus Seluruh Laporan</button>
                 </div>
             </div>
 
             <div class="modal-footbar">
                 <button onclick="tutupSettings()" class="flat-btn flat-btn-ghost">Batal</button>
-                <button onclick="simpanSettings()" class="flat-btn flat-btn-primary">💾 Simpan Profil</button>
+                <button onclick="simpanSettings()" class="flat-btn flat-btn-primary"><span class="ui-inline-icon" data-svg-icon="file" aria-hidden="true"></span> Simpan Profil</button>
             </div>
         </div>
     </div>
@@ -407,8 +417,8 @@
                 </div>
             </div>
             <div class="flex flex-wrap gap-2 justify-end">
-                <button onclick="bukaTourManual()" class="flat-btn flat-btn-ghost flat-btn-sm">💡 Panduan</button>
-                <button id="btnInstallPWA" onclick="installPWA()" class="hidden flat-btn flat-btn-primary flat-btn-sm">📲 Install App</button>
+                <button onclick="bukaTourManual()" class="flat-btn flat-btn-ghost flat-btn-sm"><span class="ui-inline-icon" data-svg-icon="lightbulb" aria-hidden="true"></span> Panduan</button>
+                <button id="btnInstallPWA" onclick="installPWA()" class="hidden flat-btn flat-btn-primary flat-btn-sm"><span class="ui-inline-icon" data-svg-icon="smartphone" aria-hidden="true"></span> Install App</button>
             </div>
         </div>
     </header>
@@ -418,26 +428,21 @@
         <!-- ============================== HERO ============================== -->
         <section class="hero-section no-print mb-8">
             <div class="flat-card panel-gradient overflow-hidden p-6 md:p-10 relative">
-                <div class="deco-dot" style="width:180px;height:180px;right:-60px;top:-70px;background:rgba(255,255,255,.35);"></div>
-                <div class="deco-dot" style="width:90px;height:90px;right:120px;bottom:-40px;background:rgba(29,43,240,.10);"></div>
-                <div class="deco-dot" style="width:26px;height:26px;left:-8px;bottom:40px;background:rgba(255,255,255,.5);"></div>
-
                 <div class="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
                     <!-- KIRI: teks -->
                     <div>
                         <span class="inline-flex items-center gap-2 text-[11px] font-semibold rounded-full px-3 py-1.5 mb-5" style="background:#fff;color:var(--blue);">
-                            ✨ Aplikasi Laporan PKL
+                            <span class="ui-inline-icon" data-svg-icon="sparkles" aria-hidden="true"></span> Aplikasi Laporan PKL
                         </span>
                         <h2 class="hero-title mb-4">
                             Catat, kelola,<br>dan ekspor laporan<br>PKL harianmu.
                         </h2>
                         <p class="hero-sub max-w-md">
-                            Tampilan flat yang bersih dan ringan. Fungsi tetap lengkap: jurnal harian, foto bukti,
-                            kalender hari kerja, sampai ekspor PDF siap cetak.
+                            Catat kegiatan, atur periode PKL, dan unduh laporan PDF dari satu tempat.
                         </p>
                         <div class="flex flex-wrap gap-2.5 mt-6">
-                            <button onclick="switchTab('input')" class="flat-btn flat-btn-primary">📝 Input Laporan</button>
-                            <button onclick="switchTab('laporan')" class="flat-btn flat-btn-ghost">📋 Lihat Laporan</button>
+                            <button onclick="switchTab('input')" class="flat-btn flat-btn-primary"><span class="ui-inline-icon" data-svg-icon="file-text" aria-hidden="true"></span> Input Laporan</button>
+                            <button onclick="switchTab('laporan')" class="flat-btn flat-btn-ghost"><span class="ui-inline-icon" data-svg-icon="clipboard" aria-hidden="true"></span> Lihat Laporan</button>
                         </div>
 
                         <!-- Ringkasan ringkas (hanya tampil di layar kecil) -->
@@ -452,7 +457,7 @@
                     </div>
 
                     <!-- KANAN: kartu ringkasan -->
-                    <div class="flat-card hero-summary p-5 md:p-6" style="background:#fff;border-color:rgba(255,255,255,.7);box-shadow:0 24px 60px -28px rgba(40,15,70,.45);">
+                    <div class="flat-card hero-summary p-5 md:p-6">
                         <div class="flex items-start justify-between gap-3">
                             <div>
                                 <p class="text-[11px] font-semibold uppercase tracking-wide" style="color:var(--muted);">Target Hari Kerja</p>
@@ -512,17 +517,17 @@
         <div class="no-print hidden md:flex items-center gap-3 mb-8">
             <div class="segmented flex-1" style="max-width:620px;">
                 <button onclick="switchTab('input')" id="btnTabInput" class="nav-item active">
-                    <span>📝</span> Input
+                    <span><span class="ui-inline-icon" data-svg-icon="file-text" aria-hidden="true"></span></span> Input
                 </button>
                 <button onclick="switchTab('edit')" id="btnTabEdit" class="nav-item">
-                    <span>✏️</span> Edit
+                    <span><span class="ui-inline-icon" data-svg-icon="edit" aria-hidden="true"></span></span> Edit
                 </button>
                 <button onclick="switchTab('laporan')" id="btnTabLaporan" class="nav-item">
-                    <span>📋</span> Laporan
+                    <span><span class="ui-inline-icon" data-svg-icon="clipboard" aria-hidden="true"></span></span> Laporan
                 </button>
             </div>
             <button onclick="bukaSettings()" class="flat-btn flat-btn-ghost">
-                <span>⚙️</span> Setting
+                <span><span class="ui-inline-icon" data-svg-icon="settings" aria-hidden="true"></span></span> Setting
             </button>
         </div>
 
@@ -532,7 +537,7 @@
             <div id="tabInput" class="tab-content active pb-10">
                 <div class="flat-card p-6 md:p-8 relative z-20 no-print">
                     <div class="flex items-center gap-4 mb-8">
-                        <div class="icon-tile">➕</div>
+                        <div class="icon-tile"><span class="ui-inline-icon" data-svg-icon="plus" aria-hidden="true"></span></div>
                         <div>
                             <h2 class="text-xl font-bold tracking-tight">Input Laporan Baru</h2>
                             <p class="text-xs mt-1" style="color:var(--muted);">Catat kegiatan harian PKL Anda</p>
@@ -540,28 +545,28 @@
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                         <div class="lg:col-span-1">
-                            <label class="flat-label">📅 Tanggal Pelaksanaan</label>
+                            <label class="flat-label"><span class="ui-inline-icon" data-svg-icon="calendar" aria-hidden="true"></span> Tanggal Pelaksanaan</label>
                             <input type="date" id="inputTanggal" onchange="cekHariKerjaInput(); renderKalender();" class="flat-input">
                             <p id="infoTanggalInput" class="text-[11px] mt-2 hidden rounded-xl px-3 py-2" style="background:#F7F7FA;"></p>
                             <div id="kalenderHariKerja" class="kalender-box mt-4"></div>
                         </div>
                         <div class="lg:col-span-3">
-                            <label class="flat-label">📝 Uraian Kegiatan</label>
+                            <label class="flat-label"><span class="ui-inline-icon" data-svg-icon="file-text" aria-hidden="true"></span> Uraian Kegiatan</label>
                             <textarea id="inputUraian" class="flat-input min-h-[140px]" rows="4" placeholder="Contoh: Mendesain denah tata letak ruang server..."></textarea>
                             <div class="mt-4 rounded-2xl px-4 py-3 text-xs" style="background:var(--blue-050);color:#2A3462;">
-                                💡 <b>Tips:</b> tulis kegiatan sedetail mungkin agar laporan makin keren.
+                                <span class="ui-inline-icon" data-svg-icon="lightbulb" aria-hidden="true"></span> <b>Tips:</b> tulis kegiatan sedetail mungkin agar laporan makin keren.
                             </div>
                         </div>
                         <div class="lg:col-span-4">
-                            <label class="flat-label">📸 Upload / Ambil Foto Bukti</label>
+                            <label class="flat-label"><span class="ui-inline-icon" data-svg-icon="camera" aria-hidden="true"></span> Upload / Ambil Foto Bukti</label>
                             <div class="flex flex-col md:flex-row gap-3">
                                 <input type="file" id="inputFoto" accept="image/*" class="flat-input md:w-1/2">
-                                <button type="button" onclick="bukaKamera('input')" class="flat-btn flat-btn-soft px-6">📷 Buka Kamera</button>
+                                <button type="button" onclick="bukaKamera('input')" class="flat-btn flat-btn-soft px-6"><span class="ui-inline-icon" data-svg-icon="camera" aria-hidden="true"></span> Buka Kamera</button>
                             </div>
                         </div>
                     </div>
                     <div class="mt-8 flex justify-end">
-                        <button onclick="tambahBaris()" class="flat-btn flat-btn-primary flat-btn-lg">💾 Simpan Laporan Baru</button>
+                        <button onclick="tambahBaris()" class="flat-btn flat-btn-primary flat-btn-lg"><span class="ui-inline-icon" data-svg-icon="file" aria-hidden="true"></span> Simpan Laporan Baru</button>
                     </div>
                 </div>
             </div>
@@ -570,7 +575,7 @@
             <div id="tabEdit" class="tab-content pb-10">
                 <div class="flat-card p-6 md:p-8 relative z-20 no-print">
                     <div class="flex items-center gap-4 mb-8">
-                        <div class="icon-tile lilac">✏️</div>
+                        <div class="icon-tile lilac"><span class="ui-inline-icon" data-svg-icon="edit" aria-hidden="true"></span></div>
                         <div>
                             <h2 class="text-xl font-bold tracking-tight">Pengeditan Laporan</h2>
                             <p class="text-xs mt-1" style="color:var(--muted);">Pilih dan edit catatan yang sudah ada</p>
@@ -578,7 +583,7 @@
                     </div>
 
                     <div class="mb-6 rounded-2xl p-5" style="background:var(--lilac-050);border:1px solid #EFE3F9;">
-                        <label class="flat-label">📋 Pilih laporan yang ingin diedit</label>
+                        <label class="flat-label"><span class="ui-inline-icon" data-svg-icon="clipboard" aria-hidden="true"></span> Pilih laporan yang ingin diedit</label>
                         <select id="pilihEditDropdown" onchange="pilihTanggalEditDropdown()" class="flat-input">
                             <option value="">-- Pilih catatan laporan --</option>
                         </select>
@@ -587,27 +592,27 @@
                     <div id="formEditContainer" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 pt-2">
                         <input type="hidden" id="editIndexHidden">
                         <div class="lg:col-span-1">
-                            <label class="flat-label">📅 Tanggal Pelaksanaan</label>
+                            <label class="flat-label"><span class="ui-inline-icon" data-svg-icon="calendar" aria-hidden="true"></span> Tanggal Pelaksanaan</label>
                             <input type="date" id="editTanggal" onchange="cekHariKerjaInput('editTanggal', 'infoTanggalEdit'); renderKalender();" class="flat-input">
                             <p id="infoTanggalEdit" class="text-[11px] mt-2 hidden rounded-xl px-3 py-2" style="background:#F7F7FA;"></p>
                         </div>
                         <div class="lg:col-span-3">
-                            <label class="flat-label">📝 Uraian Kegiatan</label>
+                            <label class="flat-label"><span class="ui-inline-icon" data-svg-icon="file-text" aria-hidden="true"></span> Uraian Kegiatan</label>
                             <textarea id="editUraian" class="flat-input min-h-[120px]" rows="3"></textarea>
                         </div>
                         <div class="lg:col-span-4">
-                            <label class="flat-label">📸 Ganti / Ambil Foto Bukti (opsional)</label>
+                            <label class="flat-label"><span class="ui-inline-icon" data-svg-icon="camera" aria-hidden="true"></span> Ganti / Ambil Foto Bukti (opsional)</label>
                             <div class="flex flex-col md:flex-row gap-3">
                                 <input type="file" id="editFoto" accept="image/*" class="flat-input md:w-1/2">
-                                <button type="button" onclick="bukaKamera('edit')" class="flat-btn flat-btn-pink px-6">📷 Buka Kamera</button>
+                                <button type="button" onclick="bukaKamera('edit')" class="flat-btn flat-btn-pink px-6"><span class="ui-inline-icon" data-svg-icon="camera" aria-hidden="true"></span> Buka Kamera</button>
                             </div>
                             <p class="text-[11px] mt-2 inline-block rounded-full px-3 py-1.5" style="background:var(--lilac-100);color:#6B1A8E;">
                                 *Kosongkan jika foto tidak ingin diubah.
                             </p>
                         </div>
                         <div class="lg:col-span-4 flex flex-wrap gap-3 justify-end pt-2">
-                            <button onclick="hapusLaporanSelected()" class="flat-btn flat-btn-danger">🗑️ Hapus Laporan</button>
-                            <button onclick="simpanLaporanEdited()" class="flat-btn flat-btn-primary">💾 Perbarui Data</button>
+                            <button onclick="hapusLaporanSelected()" class="flat-btn flat-btn-danger"><span class="ui-inline-icon" data-svg-icon="trash" aria-hidden="true"></span> Hapus Laporan</button>
+                            <button onclick="simpanLaporanEdited()" class="flat-btn flat-btn-primary"><span class="ui-inline-icon" data-svg-icon="file" aria-hidden="true"></span> Perbarui Data</button>
                         </div>
                     </div>
                 </div>
@@ -618,35 +623,35 @@
                 <div id="panelTargetPKL" class="flat-card p-5 md:p-6 mb-6 no-print"></div>
 
                 <div class="flat-card p-5 mb-6 no-print">
-                    <h3 class="text-sm font-bold mb-4 flex items-center gap-2">🎖️ Pencapaian PKL</h3>
+                    <h3 class="text-sm font-bold mb-4 flex items-center gap-2"><span class="ui-inline-icon" data-svg-icon="award" aria-hidden="true"></span> Pencapaian PKL</h3>
                     <div id="wadahBadgeAchievement" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3"></div>
                 </div>
 
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8 no-print">
                     <div class="stat-card p-5 flex items-center gap-4">
-                        <div class="stat-icon">📅</div>
+                        <div class="stat-icon"><span class="ui-inline-icon" data-svg-icon="calendar" aria-hidden="true"></span></div>
                         <div><p class="stat-label">Total Hari</p><h3 id="statTotalHari" class="stat-value">0</h3></div>
                     </div>
                     <div class="stat-card p-5 flex items-center gap-4">
-                        <div class="stat-icon">📝</div>
+                        <div class="stat-icon"><span class="ui-inline-icon" data-svg-icon="file-text" aria-hidden="true"></span></div>
                         <div><p class="stat-label">Total Uraian</p><h3 id="statTotalUraian" class="stat-value">0</h3></div>
                     </div>
                     <div class="stat-card p-5 flex items-center gap-4">
-                        <div class="stat-icon">🖼️</div>
+                        <div class="stat-icon"><span class="ui-inline-icon" data-svg-icon="image" aria-hidden="true"></span></div>
                         <div><p class="stat-label">Total Foto</p><h3 id="statTotalFoto" class="stat-value">0</h3></div>
                     </div>
                     <div class="stat-card p-5 flex items-center gap-4">
-                        <div class="stat-icon">📊</div>
+                        <div class="stat-icon"><span class="ui-inline-icon" data-svg-icon="bar-chart" aria-hidden="true"></span></div>
                         <div><p class="stat-label">Rata-rata/Bulan</p><h3 id="statRataBulan" class="stat-value">0</h3></div>
                     </div>
                 </div>
 
                 <div class="flat-card p-5 md:p-6 mb-8 space-y-5 no-print relative z-10">
                     <div class="flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
-                        <button onclick="bukaOspiExport()" id="btnDownload" class="flat-btn flat-btn-primary flat-btn-lg">📥 Export PDF</button>
+                        <button onclick="bukaOspiExport()" id="btnDownload" class="flat-btn flat-btn-primary flat-btn-lg"><span class="ui-inline-icon" data-svg-icon="download" aria-hidden="true"></span> Export PDF</button>
                         <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <select id="filterBulan" onchange="renderSemuaData()" class="flat-input text-xs"><option value="SEMUA">Filter: semua bulan</option></select>
-                            <input type="text" id="inputPencarian" oninput="renderSemuaData()" class="flat-input text-xs" placeholder="🔍 Cari laporan...">
+                            <input type="text" id="inputPencarian" oninput="renderSemuaData()" class="flat-input text-xs" placeholder="Cari laporan...">
                             <div class="sm:col-span-2 flex items-center gap-2 rounded-2xl p-2" style="background:#F7F7FA;border:1px solid var(--line);">
                                 <input type="date" id="filterTglMulai" onchange="renderSemuaData()" class="bg-transparent text-[11px] p-1 font-medium w-full" style="border:0;outline:none;">
                                 <span class="text-xs" style="color:var(--muted);">→</span>
@@ -667,24 +672,24 @@
                                     <h2 style="font-size: 20px; letter-spacing: 1px; font-weight: 900;">LAPORAN</h2>
                                     <h2 style="font-size: 20px; letter-spacing: 1px; font-weight: 900;">PRAKTEK KERJA LAPANGAN (PKL)</h2>
                                     <p style="margin: 15px 0 5px 0; font-size: 16px; font-weight: bold;">DI</p>
-                                    <h3 style="font-size: 16px; font-weight: normal;" id="coverAlamat">Alamat Tempat PKL</h3>
+                                    <h3 style="font-size: 16px; font-weight: normal;" id="coverAlamat" data-user-content>Alamat Tempat PKL</h3>
                                     <div class="logo-kover-container">
                                         <img id="coverLogoSekolah" src="" alt="Logo Sekolah">
                                     </div>
                                     <p style="font-size: 16px; margin-bottom: 12px; font-weight: 900;">Disusun Oleh:</p>
                                     <table style="border: none !important; margin: 0 auto; width: 320px; font-size: 15px;">
-                                        <tr><td style="border: none !important; text-align: left; width: 90px; padding: 2px !important; font-weight: 800;">Nama</td><td style="border: none !important; text-align: left; padding: 2px !important;">: <span id="coverNama">LUKYY</span></td></tr>
-                                        <tr><td style="border: none !important; text-align: left; padding: 2px !important; font-weight: 800;">Kelas</td><td style="border: none !important; text-align: left; padding: 2px !important;">: <span id="coverKelas">XII</span></td></tr>
-                                        <tr><td style="border: none !important; text-align: left; padding: 2px !important; font-weight: 800;">NIS/NISN</td><td style="border: none !important; text-align: left; padding: 2px !important;">: <span id="coverNis">/</span></td></tr>
+                                        <tr><td style="border: none !important; text-align: left; width: 90px; padding: 2px !important; font-weight: 800;">Nama</td><td style="border: none !important; text-align: left; padding: 2px !important;">: <span id="coverNama" data-user-content>LUKYY</span></td></tr>
+                                        <tr><td style="border: none !important; text-align: left; padding: 2px !important; font-weight: 800;">Kelas</td><td style="border: none !important; text-align: left; padding: 2px !important;">: <span id="coverKelas" data-user-content>XII</span></td></tr>
+                                        <tr><td style="border: none !important; text-align: left; padding: 2px !important; font-weight: 800;">NIS/NISN</td><td style="border: none !important; text-align: left; padding: 2px !important;">: <span id="coverNis" data-user-content>/</span></td></tr>
                                     </table>
                                 </div>
                                 <div>
                                     <h3 style="font-size: 16px; font-weight: 900; margin-bottom: 10px; text-transform: uppercase;">SEKOLAH MENENGAH KEJURUAN NEGERI KUDU JOMBANG</h3>
                                     <table style="border: none !important; margin: 0 auto 20px auto; width: 440px; font-size: 14px;">
-                                        <tr><td style="border: none !important; text-align: left; font-weight: 900; width: 230px; padding: 2px !important;">PROGRAM KEAHLIAN</td><td style="border: none !important; text-align: left; font-weight: 900; padding: 2px !important;">: <span id="coverProgKeahlian"></span></td></tr>
-                                        <tr><td style="border: none !important; text-align: left; font-weight: 900; padding: 2px !important;">KONSENTRASI KEAHLIAN</td><td style="border: none !important; text-align: left; font-weight: 900; padding: 2px !important;">: <span id="coverKonsKeahlian"></span></td></tr>
+                                        <tr><td style="border: none !important; text-align: left; font-weight: 900; width: 230px; padding: 2px !important;">PROGRAM KEAHLIAN</td><td style="border: none !important; text-align: left; font-weight: 900; padding: 2px !important;">: <span id="coverProgKeahlian" data-user-content></span></td></tr>
+                                        <tr><td style="border: none !important; text-align: left; font-weight: 900; padding: 2px !important;">KONSENTRASI KEAHLIAN</td><td style="border: none !important; text-align: left; font-weight: 900; padding: 2px !important;">: <span id="coverKonsKeahlian" data-user-content></span></td></tr>
                                     </table>
-                                    <h4 style="font-size: 16px; font-weight: 900; margin-top: 15px;">TAHUN <span id="coverTahun">2026...</span></h4>
+                                    <h4 style="font-size: 16px; font-weight: 900; margin-top: 15px;">TAHUN <span id="coverTahun" data-user-content>2026...</span></h4>
                                 </div>
                             </div>
                             <div id="wadahTabelBulan" class="w-full"></div>
@@ -700,16 +705,16 @@
     <nav class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-[420px] md:hidden">
         <div class="bottom-nav-shell">
             <button onclick="switchTab('input')" id="btnTabInputMobile" class="nav-item-mobile active flex-1 flex flex-col items-center justify-center gap-1 py-3 px-2 text-[10px] font-semibold">
-                <span class="text-lg">📝</span><span>Input</span>
+                <span class="text-lg"><span class="ui-inline-icon" data-svg-icon="file-text" aria-hidden="true"></span></span><span>Input</span>
             </button>
             <button onclick="switchTab('edit')" id="btnTabEditMobile" class="nav-item-mobile flex-1 flex flex-col items-center justify-center gap-1 py-3 px-2 text-[10px] font-semibold">
-                <span class="text-lg">✏️</span><span>Edit</span>
+                <span class="text-lg"><span class="ui-inline-icon" data-svg-icon="edit" aria-hidden="true"></span></span><span>Edit</span>
             </button>
             <button onclick="switchTab('laporan')" id="btnTabLaporanMobile" class="nav-item-mobile flex-1 flex flex-col items-center justify-center gap-1 py-3 px-2 text-[10px] font-semibold">
-                <span class="text-lg">📋</span><span>Laporan</span>
+                <span class="text-lg"><span class="ui-inline-icon" data-svg-icon="clipboard" aria-hidden="true"></span></span><span>Laporan</span>
             </button>
             <button onclick="bukaSettings()" class="nav-item-mobile flex-1 flex flex-col items-center justify-center gap-1 py-3 px-2 text-[10px] font-semibold">
-                <span class="text-lg">⚙️</span><span>Setting</span>
+                <span class="text-lg"><span class="ui-inline-icon" data-svg-icon="settings" aria-hidden="true"></span></span><span>Setting</span>
             </button>
         </div>
     </nav>
@@ -752,7 +757,7 @@
             const status = document.getElementById('heroStatus');
             if (status) {
                 status.innerText = !p.adaRentang ? 'Belum ada periode'
-                    : (persen >= 100 ? 'Target tercapai 🎉' : (p.belumSampaiHariIni > 0 ? p.belumSampaiHariIni + ' hari tertinggal' : 'On track'));
+                    : (persen >= 100 ? 'Target tercapai' : (p.belumSampaiHariIni > 0 ? p.belumSampaiHariIni + ' hari tertinggal' : 'On track'));
                 status.style.background = persen >= 100 ? 'var(--mint-100)' : 'var(--blue-050)';
                 status.style.color = persen >= 100 ? '#1B7A4B' : 'var(--blue)';
             }

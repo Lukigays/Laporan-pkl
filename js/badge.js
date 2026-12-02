@@ -36,16 +36,16 @@ function hitungDanRenderBadge() {
     const progres = (typeof hitungProgresPKL === 'function') ? hitungProgresPKL() : null;
 
     const daftarBadge = [
-        { id: 'target', icon: '🎯', nama: 'Target PKL', desc: (progres && progres.adaRentang) ? `${progres.terisi}/${progres.target} hari kerja (${progres.persen}%)` : 'Atur periode PKL di Setting', aktif: !!(progres && progres.adaRentang && progres.persen >= 100) },
-        { id: 'pemula', icon: '🌱', nama: 'Langkah Pertama', desc: 'Isi 1 laporan kegiatan', aktif: totalLaporan >= 1 },
-        { id: 'rajin_5', icon: '🔥', nama: 'Konsisten 5', desc: '5 hari laporan berturut-turut', aktif: maxStreak >= 5 },
-        { id: 'dokumentator', icon: '📸', nama: 'Fotografer PKL', desc: 'Unggah minimal 10 foto kegiatan', aktif: totalFoto >= 10 },
-        { id: 'master_30', icon: '🏆', nama: 'PKL Veteran', desc: 'Mencapai total 30 laporan harian', aktif: totalLaporan >= 30 }
+        { id: 'target', icon: 'target', nama: 'Target PKL', desc: (progres && progres.adaRentang) ? `${progres.terisi}/${progres.target} hari kerja (${progres.persen}%)` : 'Atur periode PKL di Setting', aktif: !!(progres && progres.adaRentang && progres.persen >= 100) },
+        { id: 'pemula', icon: 'leaf', nama: 'Langkah Pertama', desc: 'Isi 1 laporan kegiatan', aktif: totalLaporan >= 1 },
+        { id: 'rajin_5', icon: 'activity', nama: 'Konsisten 5', desc: '5 hari laporan berturut-turut', aktif: maxStreak >= 5 },
+        { id: 'dokumentator', icon: 'camera', nama: 'Dokumentator', desc: 'Unggah minimal 10 foto kegiatan', aktif: totalFoto >= 10 },
+        { id: 'master_30', icon: 'trophy', nama: 'PKL Veteran', desc: 'Mencapai total 30 laporan harian', aktif: totalLaporan >= 30 }
     ];
 
     wadahBadge.innerHTML = daftarBadge.map(b => `
         <div class="badge-item ${b.aktif ? 'on' : 'off'}">
-            <div class="badge-icon">${b.icon}</div>
+            <div class="badge-icon">${svgIcon(b.icon, 20)}</div>
             <div>
                 <p class="badge-name">${b.nama}</p>
                 <p class="badge-desc">${b.desc}</p>

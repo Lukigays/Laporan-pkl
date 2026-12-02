@@ -27,7 +27,7 @@ diubah total dari gaya *Neobrutalism* (border tebal + shadow keras) menjadi
 - **Segmented tab** gaya pill dengan item aktif navy gelap.
 - Tombol pill, input bulat, kartu-kartu pastel (biru langit, lavender, mint).
 - Toast **navy pill**, modal dengan header/footer tipis, dan bottom-nav mengapung.
-- **Ikon emoji** tetap tampil (font Noto Color Emoji subset lokal), plus **logo lotus flat** di header.
+- Ikon antarmuka memakai **SVG garis sederhana** dengan warna konsisten, plus logo lotus flat di header.
 
 ---
 
@@ -56,7 +56,7 @@ pkl-flat/
 ├── favicon.png, icon-192.png, icon-512.png, icon-maskable-512.png
 ├── css/
 │   ├── style.css           # ← seluruh tema FLAT DESIGN (menggantikan style.css lama)
-│   └── fonts/              # Inter (latin & latin-ext) + Noto Color Emoji subset
+│   └── fonts/              # Font Inter self-hosted (latin & latin-ext)
 └── js/
     ├── config.js           # palet Tailwind diarahkan ke warna flat
     ├── utils.js            # + helper tutupSemuaModal()
@@ -82,7 +82,9 @@ pkl-flat/
 
 ---
 
-## 💾 Backup & Restore Database Lokal
+## UI dan Backup/Restore Database Lokal
+
+Antarmuka memakai palet netral, ikon SVG garis sederhana, dan tidak menggunakan emoji sebagai ikon. Sinkronisasi Cloud menampilkan spinner selama proses berlangsung dan mempertahankan status berhasil/gagal.
 
 - Tombol **Unduh Backup Database** menunggu IndexedDB selesai dimuat, lalu mengekspor seluruh key LocalForage yang dipakai aplikasi—laporan, foto bukti, profil/logo, dan data kalender—ke file JSON bertanda versi.
 - Tombol **Pulihkan Backup** menerima format baru dan juga format lama `{ "profil": ..., "laporan": [...] }`.
@@ -93,7 +95,7 @@ pkl-flat/
 
 ## 📄 Ekspor PDF
 
-Dialog ekspor menyediakan pilihan kover dan checkbox **Sertakan Foto Bukti Kegiatan**. Jika checkbox dimatikan, PDF tetap mencetak kolom nomor, hari, tanggal, dan uraian, tetapi melewati proses pemuatan foto dan menghilangkan kolom gambar. Nama file diberi akhiran `_Tanpa_Foto`.
+Dialog ekspor menyediakan pilihan kover, **Sertakan Foto Bukti Kegiatan**, dan **Rekap Kegiatan Per Minggu**. Mode harian tanpa foto tetap mencetak nomor, hari, tanggal, dan uraian, tetapi menghilangkan kolom gambar. Mode rekap membuat satu tabel landscape untuk setiap minggu Senin–Minggu, menggabungkan uraian harian dengan koma sambil menyertakan label hari/tanggal, dan otomatis meniadakan foto. Nama file diberi akhiran `_Tanpa_Foto` atau `_Rekap_Mingguan_Tanpa_Foto`.
 
 ## ☁️ Perbaikan Sinkronisasi Cloud
 
@@ -120,7 +122,7 @@ atau hosting HTTPS (mis. GitHub Pages / Netlify / Vercel). Semua fitur lain
 | Fitur | Butuh internet? |
 |---|---|
 | Input/edit laporan, kalender, statistik, badge | ❌ (offline, IndexedDB) |
-| Tampilan & font (Inter, emoji) | ❌ (di-host lokal) |
+| Tampilan, font Inter, dan ikon SVG | ❌ (di-host lokal) |
 | Ekspor PDF (pdfMake), Login/Sinkronisasi Cloud (Supabase) | ✅ (di-load dari CDN) |
 
 Kalau CDN tidak tersedia, aplikasi tetap terbuka normal — hanya tombol PDF/cloud

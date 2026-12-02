@@ -7,6 +7,7 @@ function bukaOspiExport() {
     if (typeof tutupSemuaModal === 'function') tutupSemuaModal('modalExportOspi');
     const modal = document.getElementById('modalExportOspi');
     if (!modal) return;
+    if (typeof sinkronkanOpsiRekapMingguan === 'function') sinkronkanOpsiRekapMingguan();
     modal.classList.remove('hidden');
     setTimeout(() => modal.classList.remove('opacity-0'), 10);
 }
@@ -18,6 +19,25 @@ function tutupOspiExport() {
     setTimeout(() => modal.classList.add('hidden'), 300);
 }
 
+function sinkronkanOpsiRekapMingguan() {
+    const opsiMingguan = document.getElementById('opsiRekapMingguan');
+    const opsiFoto = document.getElementById('opsiSertakanFoto');
+    if (!opsiMingguan || !opsiFoto) return;
+
+    if (opsiMingguan.checked) {
+        if (opsiFoto.dataset.sebelumRekap === undefined) opsiFoto.dataset.sebelumRekap = String(opsiFoto.checked);
+        opsiFoto.checked = false;
+        opsiFoto.disabled = true;
+    } else {
+        opsiFoto.disabled = false;
+        if (opsiFoto.dataset.sebelumRekap !== undefined) {
+            opsiFoto.checked = opsiFoto.dataset.sebelumRekap === 'true';
+            delete opsiFoto.dataset.sebelumRekap;
+        }
+    }
+    if (opsiFoto.parentElement) opsiFoto.parentElement.style.opacity = opsiMingguan.checked ? '0.55' : '1';
+}
+
 function prosesEksekusiPDF() {
     if (typeof pdfMake === 'undefined') {
         showToast('⚠️ Fitur PDF butuh koneksi internet (pdfMake belum termuat).');
@@ -25,10 +45,12 @@ function prosesEksekusiPDF() {
     }
     const pilihanCover = document.querySelector('input[name="opsiCover"]:checked');
     const opsiCover = pilihanCover ? pilihanCover.value : 'dengan';
+    const opsiMingguan = document.getElementById('opsiRekapMingguan');
+    const rekapMingguan = !!(opsiMingguan && opsiMingguan.checked);
     const opsiFoto = document.getElementById('opsiSertakanFoto');
-    const sertakanFoto = opsiFoto ? opsiFoto.checked : true;
+    const sertakanFoto = !rekapMingguan && (opsiFoto ? opsiFoto.checked : true);
     tutupOspiExport();
-    downloadPDF(opsiCover, sertakanFoto);
+    downloadPDF(opsiCover, sertakanFoto, rekapMingguan);
 }
 
 // ---------- Helper Memuat Gambar untuk PDF ----------
@@ -118,9 +140,74 @@ function downloadPdfWithFallback(pdfDoc, namaFile) {
     });
 }
 
+function tanggalLaporanKeDate(tanggal) {
+    const bagian = String(tanggal || '').split('/');
+    if (bagian.length !== 3) return null;
+    const hari = Number(bagian[0]);
+    const bulan = Number(bagian[1]);
+    const tahun = Number(bagian[2]);
+    const date = new Date(tahun, bulan - 1, hari);
+    if (!hari || !bulan || !tahun || date.getFullYear() !== tahun || date.getMonth() !== bulan - 1 || date.getDate() !== hari) return null;
+    date.setHours(0, 0, 0, 0);
+    return date;
+}
+
+function formatTanggalRekap(date) {
+    return `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}/${date.getFullYear()}`;
+}
+
+function kelompokkanLaporanPerMinggu(laporan) {
+    const kelompok = new Map();
+    (Array.isArray(laporan) ? laporan : []).forEach((item, index) => {
+        const tanggal = tanggalLaporanKeDate(item && item.tanggal);
+        let awal = null;
+        let kunci = 'tanggal-tidak-valid';
+        if (tanggal) {
+            awal = new Date(tanggal);
+            awal.setDate(awal.getDate() - ((awal.getDay() + 6) % 7)); // Minggu berjalan dimulai Senin
+            kunci = `${awal.getFullYear()}-${String(awal.getMonth() + 1).padStart(2, '0')}-${String(awal.getDate()).padStart(2, '0')}`;
+        }
+        if (!kelompok.has(kunci)) kelompok.set(kunci, { awal, items: [] });
+        kelompok.get(kunci).items.push({ item: item || {}, tanggal, urutan: index });
+    });
+
+    return [...kelompok.values()].sort((a, b) => {
+        if (!a.awal) return 1;
+        if (!b.awal) return -1;
+        return a.awal - b.awal;
+    }).map(kelompokMinggu => {
+        kelompokMinggu.items.sort((a, b) => {
+            if (!a.tanggal && !b.tanggal) return a.urutan - b.urutan;
+            if (!a.tanggal) return 1;
+            if (!b.tanggal) return -1;
+            return a.tanggal - b.tanggal || a.urutan - b.urutan;
+        });
+        const akhir = kelompokMinggu.awal ? new Date(kelompokMinggu.awal) : null;
+        if (akhir) akhir.setDate(akhir.getDate() + 6);
+        return {
+            periode: kelompokMinggu.awal
+                ? `${formatTanggalRekap(kelompokMinggu.awal)} – ${formatTanggalRekap(akhir)}`
+                : 'Tanggal tidak tersedia',
+            items: kelompokMinggu.items.map(entry => entry.item)
+        };
+    });
+}
+
+function gabungkanUraianMingguan(items) {
+    const bagian = items.map(item => {
+        const uraian = String(item && item.uraian ? item.uraian : '').trim();
+        if (!uraian) return '';
+        const labelHari = [item.hari, item.tanggal].filter(Boolean).join(' ');
+        return labelHari ? `${labelHari}: ${uraian}` : uraian;
+    }).filter(Boolean);
+    return bagian.length ? bagian.join(', ') : '-';
+}
+
 // ---------- Generator PDF ----------
-async function downloadPDF(opsiCover, sertakanFoto = true) {
-    showToast(sertakanFoto ? "⏳ Memproses foto & menyusun PDF..." : "⏳ Menyusun PDF tanpa foto...");
+async function downloadPDF(opsiCover, sertakanFoto = true, rekapMingguan = false) {
+    showToast(rekapMingguan
+        ? '⏳ Menyusun rekap mingguan tanpa foto...'
+        : (sertakanFoto ? '⏳ Memproses foto & menyusun PDF...' : '⏳ Menyusun PDF tanpa foto...'));
 
     try {
         const docContent = [];
@@ -187,87 +274,128 @@ async function downloadPDF(opsiCover, sertakanFoto = true) {
             docContent.push(...coverStack);
         }
 
-        // --- Tabel Laporan per Bulan ---
-        const unikBulan = [...new Set(dataLaporan.map(i => i.bulanLabel))];
+        if (rekapMingguan) {
+            const daftarMinggu = kelompokkanLaporanPerMinggu(dataLaporan);
+            for (let mingguIdx = 0; mingguIdx < daftarMinggu.length; mingguIdx++) {
+                const minggu = daftarMinggu[mingguIdx];
+                const nomorMinggu = mingguIdx + 1;
+                const blockMinggu = {
+                    stack: [
+                        { text: `Rekap Kegiatan Minggu ke-${nomorMinggu}`, fontSize: 14, bold: true, margin: [0, 0, 0, 3] },
+                        { text: `Periode ${minggu.periode}`, fontSize: 12, bold: true, margin: [0, 0, 0, 10] }
+                    ]
+                };
+                if (mingguIdx > 0 || opsiCover === 'tanpa') blockMinggu.pageBreak = 'before';
 
-        for (let bIdx = 0; bIdx < unikBulan.length; bIdx++) {
-            const bulan = unikBulan[bIdx];
-            const dataBulanIni = dataLaporan.filter(i => i.bulanLabel === bulan);
-            if (dataBulanIni.length === 0) continue;
-
-            const blockElement = {
-                stack: [
-                    { text: '1. Laporan Kegiatan Harian', fontSize: 11, bold: true, margin: [0, 0, 0, 2] },
-                    { text: 'b. Bulan ' + bulan.toUpperCase(), fontSize: 11, bold: true, margin: [0, 0, 0, 8] }
-                ]
-            };
-
-            if (bIdx > 0 || opsiCover === 'tanpa') {
-                blockElement.pageBreak = 'before';
+                blockMinggu.stack.push({
+                    table: {
+                        headerRows: 1,
+                        widths: [38, 125, '*'],
+                        // Uraian mingguan yang panjang boleh berlanjut ke halaman berikutnya.
+                        dontBreakRows: false,
+                        body: [
+                            [
+                                { text: 'No', bold: true, fontSize: 12, alignment: 'center' },
+                                { text: 'Periode Minggu', bold: true, fontSize: 12 },
+                                { text: 'Keterangan Kegiatan', bold: true, fontSize: 12 }
+                            ],
+                            [
+                                { text: nomorMinggu, fontSize: 12, alignment: 'center' },
+                                { text: minggu.periode, fontSize: 12 },
+                                { text: gabungkanUraianMingguan(minggu.items), fontSize: 12, lineHeight: 1.25, margin: [2, 4, 2, 4] }
+                            ]
+                        ]
+                    },
+                    layout: {
+                        fillColor: function (rowIndex) { return rowIndex === 0 ? '#EDEBFA' : null; },
+                        paddingLeft: function() { return 8; },
+                        paddingRight: function() { return 8; },
+                        paddingTop: function() { return 8; },
+                        paddingBottom: function() { return 8; }
+                    },
+                    margin: [0, 0, 0, 18]
+                });
+                docContent.push(blockMinggu);
             }
+        } else {
+            // --- Tabel laporan per bulan (mode harian) ---
+            const unikBulan = [...new Set(dataLaporan.map(i => i.bulanLabel))];
 
-            const headerLaporan = [
-                { text: 'No', style: 'tableHeader', alignment: 'center' },
-                { text: 'Hari', style: 'tableHeader' },
-                { text: 'Tanggal', style: 'tableHeader' },
-                { text: 'Uraian Kegiatan', style: 'tableHeader' }
-            ];
-            if (sertakanFoto) headerLaporan.push({ text: 'Foto', style: 'tableHeader', alignment: 'center' });
-            const tableBody = [headerLaporan];
+            for (let bIdx = 0; bIdx < unikBulan.length; bIdx++) {
+                const bulan = unikBulan[bIdx];
+                const dataBulanIni = dataLaporan.filter(i => i.bulanLabel === bulan);
+                if (dataBulanIni.length === 0) continue;
 
-            // Tanpa foto, tabel tetap memuat seluruh keterangan dan kolom gambar dihilangkan.
-            for (let idx = 0; idx < dataBulanIni.length; idx++) {
-                const item = dataBulanIni[idx];
-                const baris = [
-                    { text: idx + 1, alignment: 'center', fontSize: 10 },
-                    { text: item.hari || '', fontSize: 10 },
-                    { text: item.tanggal || '', fontSize: 10 },
-                    { text: item.uraian || '', fontSize: 10 }
+                const blockElement = {
+                    stack: [
+                        { text: '1. Laporan Kegiatan Harian', fontSize: 11, bold: true, margin: [0, 0, 0, 2] },
+                        { text: 'b. Bulan ' + bulan.toUpperCase(), fontSize: 11, bold: true, margin: [0, 0, 0, 8] }
+                    ]
+                };
+
+                if (bIdx > 0 || opsiCover === 'tanpa') blockElement.pageBreak = 'before';
+
+                const headerLaporan = [
+                    { text: 'No', style: 'tableHeader', alignment: 'center' },
+                    { text: 'Hari', style: 'tableHeader' },
+                    { text: 'Tanggal', style: 'tableHeader' },
+                    { text: 'Uraian Kegiatan', style: 'tableHeader' }
                 ];
+                if (sertakanFoto) headerLaporan.push({ text: 'Foto', style: 'tableHeader', alignment: 'center' });
+                const tableBody = [headerLaporan];
 
-                if (sertakanFoto) {
-                    // Placeholder hanya ditambahkan pada mode yang menyertakan foto.
-                    let fotoCell = { text: '-', alignment: 'center', margin: [0, 30, 0, 30] };
-                    if (item.foto && item.foto.trim() !== '') {
-                        const hasilFoto = await muatGambarPdf(item.foto, 500);
-                        if (hasilFoto) {
-                            fotoCell = {
-                                image: hasilFoto,
-                                fit: [160, 160],
-                                alignment: 'center',
-                                margin: [2, 4, 2, 4]
-                            };
+                for (let idx = 0; idx < dataBulanIni.length; idx++) {
+                    const item = dataBulanIni[idx];
+                    const baris = [
+                        { text: idx + 1, alignment: 'center', fontSize: 10 },
+                        { text: item.hari || '', fontSize: 10 },
+                        { text: item.tanggal || '', fontSize: 10 },
+                        { text: item.uraian || '', fontSize: 10 }
+                    ];
+
+                    if (sertakanFoto) {
+                        let fotoCell = { text: '-', alignment: 'center', margin: [0, 30, 0, 30] };
+                        if (item.foto && item.foto.trim() !== '') {
+                            const hasilFoto = await muatGambarPdf(item.foto, 500);
+                            if (hasilFoto) {
+                                fotoCell = {
+                                    image: hasilFoto,
+                                    fit: [160, 160],
+                                    alignment: 'center',
+                                    margin: [2, 4, 2, 4]
+                                };
+                            }
                         }
+                        baris.push(fotoCell);
                     }
-                    baris.push(fotoCell);
+                    tableBody.push(baris);
                 }
-                tableBody.push(baris);
+
+                blockElement.stack.push({
+                    table: {
+                        headerRows: 1,
+                        widths: sertakanFoto ? [22, 40, 55, '*', 180] : [28, 55, 70, '*'],
+                        dontBreakRows: true,
+                        body: tableBody
+                    },
+                    layout: {
+                        fillColor: function (rowIndex) { return (rowIndex === 0) ? '#f0f0f0' : null; },
+                        paddingLeft: function() { return 3; },
+                        paddingRight: function() { return 3; },
+                        paddingTop: function() { return 4; },
+                        paddingBottom: function() { return 4; }
+                    },
+                    margin: [0, 0, 0, 15]
+                });
+
+                docContent.push(blockElement);
             }
-
-            blockElement.stack.push({
-                table: {
-                    headerRows: 1,
-                    widths: sertakanFoto ? [22, 40, 55, '*', 180] : [28, 55, 70, '*'],
-                    dontBreakRows: true,
-                    body: tableBody
-                },
-                layout: {
-                    fillColor: function (rowIndex) { return (rowIndex === 0) ? '#f0f0f0' : null; },
-                    // Tambah padding cell biar foto nggak nempel
-                    paddingLeft: function() { return 3; },
-                    paddingRight: function() { return 3; },
-                    paddingTop: function() { return 4; },
-                    paddingBottom: function() { return 4; }
-                },
-                margin: [0, 0, 0, 15]
-            });
-
-            docContent.push(blockElement);
         }
 
         const docDefinition = {
             pageSize: 'A4',
-            pageMargins: [18, 18, 18, 18], // ← MARGIN DIPERKECIL DARI 25 JADI 18
+            pageOrientation: rekapMingguan ? 'landscape' : 'portrait',
+            pageMargins: rekapMingguan ? [28, 22, 28, 22] : [18, 18, 18, 18],
             content: docContent,
             styles: {
                 headerTitle: { fontSize: 14, bold: true, alignment: 'center' },
@@ -279,8 +407,10 @@ async function downloadPDF(opsiCover, sertakanFoto = true) {
         };
 
         const pdfDoc = pdfMake.createPdf(docDefinition);
-        const akhiranFoto = sertakanFoto ? '' : '_Tanpa_Foto';
-        const namaFile = `Laporan_PKL_${dataProfil.nama || 'LUKYY'}${akhiranFoto}.pdf`;
+        const akhiran = rekapMingguan
+            ? '_Rekap_Mingguan_Tanpa_Foto'
+            : (sertakanFoto ? '' : '_Tanpa_Foto');
+        const namaFile = `Laporan_PKL_${dataProfil.nama || 'LUKYY'}${akhiran}.pdf`;
 
         downloadPdfWithFallback(pdfDoc, namaFile);
 
